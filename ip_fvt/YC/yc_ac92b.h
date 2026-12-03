@@ -11,8 +11,8 @@ public:
     static YC_Ac92b *bulid(QObject *parent = nullptr);
 
     bool handShake();
-    bool setCur(int v, int sec=0);
-    bool setVol(int v, int sec=0);
+    bool setCur(int v, int sec=1);
+    bool setVol(int v, int sec=1);
 
 protected:
     bool initFun();

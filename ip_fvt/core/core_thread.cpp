@@ -550,6 +550,9 @@ bool Core_Thread::startCheck()
 {
     bool ret = false;
     mSource->setVol(250, 1);
+    cm_mdelay(1*1000);
+    ret = mSource->setCur(40, 3);
+    cm_mdelay(1*1000);
     ret = mSource->setCur(40, 3);
     cm_mdelay(5*1000);
 
