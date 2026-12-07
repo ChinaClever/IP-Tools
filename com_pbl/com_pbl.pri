@@ -24,6 +24,8 @@ include(snmpclient/snmpclient.pri)
 include(serialport/serialport.pri)
 include(backcolour/backcolour.pri)
 include(qtsingleapplication/qtsingleapplication.pri)
+include(zipcom/zipcom.pri)
+include(sigcom/sigcom.pri)
 
 HEADERS += \
     $$PWD/print.h
