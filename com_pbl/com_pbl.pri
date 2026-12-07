@@ -3,6 +3,7 @@ INCLUDEPATH += $$PWD
 
 include(rpc/rpc.pri)
 include(dtls/dtls.pri)
+include(ssl/ssl.pri)
 include(ssdp/ssdp.pri)
 include(http/http.pri)
 include(users/users.pri)

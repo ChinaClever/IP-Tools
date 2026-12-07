@@ -10,6 +10,9 @@
 *.dll
 *.dylib
 
+# OpenSSL 运行库子模块：DLL 需入库（随 com_pbl/ssl/ssl.pri 自动复制到输出目录）
+!com_pbl/ssl/**/*.dll
+
 # Qt-es
 object_script.*.Release
 object_script.*.Debug

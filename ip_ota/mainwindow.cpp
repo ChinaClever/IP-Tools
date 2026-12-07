@@ -50,7 +50,7 @@ void MainWindow::initFunSlot()
     ui->stackedWid->addWidget(mSwWid);
 
     bool bSupp = QSslSocket::supportsSsl();
-    if(!bSupp) MsgBox::critical(this, tr("缺少ssl库，无法进行升级"));
+    if(!bSupp) MsgBox::critical(this, tr("缺少SSL运行库，无法进行升级！\n\n请将完整安装包中的以下两个文件\n复制到本程序所在目录后重新运行：\n    libssl-1_1-x64.dll\n    libcrypto-1_1-x64.dll"));
 }
 
 void MainWindow::navBarSlot(int id)
