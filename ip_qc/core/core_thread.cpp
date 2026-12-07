@@ -708,8 +708,8 @@ bool Core_Thread::workDown(const QString &ip)
             else emit msgSig(tr("MAC标签打印失败"), flag);
         }
         if(mItem->snPrint){
-            flag =  Printer_BarTender::bulid()->printMAC(coreItem.actual.sn , mItem->xCodeOffset , mItem->yCodeOffset, mItem->xMacOffset , mItem->yMacOffset);
-            if(!flag) flag = Printer_BarTender::bulid()->printMAC(coreItem.actual.sn, mItem->xCodeOffset , mItem->yCodeOffset, mItem->xMacOffset , mItem->yMacOffset);
+            flag =  Printer_BarTender::bulid()->printSN(coreItem.actual.sn , mItem->xCodeOffset , mItem->yCodeOffset, mItem->xMacOffset , mItem->yMacOffset);
+            if(!flag) flag = Printer_BarTender::bulid()->printSN(coreItem.actual.sn, mItem->xCodeOffset , mItem->yCodeOffset, mItem->xMacOffset , mItem->yMacOffset);
             if(flag) emit msgSig(tr("SN标签打印成功"), flag);
             else emit msgSig(tr("SN标签打印失败"), flag);
         }
