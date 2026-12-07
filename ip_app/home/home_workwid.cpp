@@ -8,6 +8,16 @@
 #include <QStandardPaths>
 #include <QFileDialog>
 
+// 压缩/签名实现切换：
+//   默认（未定义 IP_USE_EXTERNAL_PACKTOOL）：使用 com_pbl 内置模块 ZipCom/SigCom，
+//   纯 Qt 实现，无需外部 gzipFile.exe / sign.exe；
+//   在 ip_app.pro 中放开 DEFINES += IP_USE_EXTERNAL_PACKTOOL：
+//   切回旧方案，调用运行目录下的外部工具。
+#ifndef IP_USE_EXTERNAL_PACKTOOL
+#include "sigcom.h"
+#include "zipcom.h"
+#endif
+
 Home_WorkWid::Home_WorkWid(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::Home_WorkWid)
@@ -53,6 +63,8 @@ bool Home_WorkWid::checkInput()
         return false;
     }
 
+#ifdef IP_USE_EXTERNAL_PACKTOOL
+    // 外部工具模式：gzipFile.exe / sign.exe 必须随程序发布
     if(!QFile::exists("gzipFile.exe")) {
         MsgBox::critical(this, tr("缺少压缩程序 gzipFile.exe ！！"));
         return false;
@@ -62,6 +74,7 @@ bool Home_WorkWid::checkInput()
         MsgBox::critical(this, tr("缺少签名程序 sign.exe ！！"));
         return false;
     }
+#endif
 
     return true;
 }
@@ -133,11 +146,22 @@ bool Home_WorkWid::packing(Cfg_App &cfg, const QStringList &apps)
 bool Home_WorkWid::rsaSig(const QString &fn)
 {
     QByteArray  sig;
+#ifdef IP_USE_EXTERNAL_PACKTOOL
     cm_execute("sign.exe " +fn);
     QFile file("signature.sig");
     if(file.open(QIODevice::ReadOnly)) {
         sig = file.readAll();
     } file.close();
+#else
+    // 内置签名：RSA PKCS#1 v1.5 + SHA256，输出 base64，
+    // 与原 sign.exe 同私钥同算法，签名结果逐字节一致
+    QString err;
+    sig = SigCom::signFile(fn, &err);
+    if(sig.isEmpty()) {
+        emit msgSig(err.isEmpty() ? tr("签名失败") : err);
+        return false;
+    }
+#endif
 
     QString str = "sig:" + sig;
     emit msgSig(str); QString name = fn;
@@ -156,6 +180,7 @@ bool Home_WorkWid::rsaSig(const QString &fn)
 bool Home_WorkWid::startZip()
 {
     QString dir = ui->pathEdit->text();
+#ifdef IP_USE_EXTERNAL_PACKTOOL
     QString cmd = "gzipFile.exe ";
     cmd += ui->pathEdit->text();
     QProcess pro; pro.start(cmd);
@@ -177,6 +202,28 @@ bool Home_WorkWid::startZip()
     }
 
     return str.size();
+#else
+    // 内置压缩：ZipCom 把目录压成 dir.zip（替代 gzipFile.exe），
+    // 包内为相对路径、deflate 压缩，与原工具产物格式一致
+    MsgBox::information(this, tr("正在打包软件，请等待压缩完成！！\n%1").arg(dir));
+    QString fn = dir+".zip";
+    QString detail;
+    bool ok = ZipCom::compressDir(dir, fn, &detail);
+    if(detail.size()) emit msgSig(detail);
+    if(ok) {
+        QString fmd = "%1_%2_%3.zip";
+        QString name = fmd.arg(ui->usrEdit->text()).arg(ui->versionEdit->text())
+                           .arg(QDate::currentDate().toString("yyMMdd"));
+        int index = dir.lastIndexOf("/");
+        int size = dir.size() - index;
+        dir.remove(index, size);
+        name = dir + "/" + name;
+        QFile::rename(fn, name);
+        rsaSig(name);
+    }
+
+    return ok;
+#endif
 }
 
 bool Home_WorkWid::workDown()

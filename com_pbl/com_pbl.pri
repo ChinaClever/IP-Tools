@@ -3,6 +3,7 @@ INCLUDEPATH += $$PWD
 
 include(rpc/rpc.pri)
 include(dtls/dtls.pri)
+include(ssl/ssl.pri)
 include(ssdp/ssdp.pri)
 include(http/http.pri)
 include(users/users.pri)
@@ -23,6 +24,8 @@ include(snmpclient/snmpclient.pri)
 include(serialport/serialport.pri)
 include(backcolour/backcolour.pri)
 include(qtsingleapplication/qtsingleapplication.pri)
+include(zipcom/zipcom.pri)
+include(sigcom/sigcom.pri)
 
 HEADERS += \
     $$PWD/print.h
